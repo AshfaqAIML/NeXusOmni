@@ -1,0 +1,31 @@
+# Backend runtime
+fastapi>=0.100.0,<1.0.0
+starlette>=0.40.0,<0.46.0
+uvicorn[standard]>=0.23.0
+pydantic>=2.0.0
+
+# Data + validation
+sqlalchemy[asyncio]>=2.0.0
+asyncpg>=0.29.0
+python-dotenv>=1.0.0
+tiktoken>=0.5.0
+
+# Networking / providers
+httpx>=0.24.0
+openai>=1.30.0
+
+# Security
+cryptography>=41.0.0
+
+# Knowledge base (PDF/DOCX/upload parsing)
+pypdf>=4.0.0
+python-docx>=1.1.0
+python-multipart>=0.0.9
+
+# Optional: vector search (set QDRANT_URL to enable)
+qdrant-client>=1.9.0
+
+# Tests
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pytest-cov>=4.1.0

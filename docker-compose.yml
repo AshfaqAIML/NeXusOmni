@@ -1,0 +1,46 @@
+# NeXusOmni — local full-stack stack.
+# Backend: FastAPI AI service (port 8002).
+# Frontend: OmniRoute-based UI (port 20128), talking to the backend through
+# the Next.js BFF (/api/nexus/*) so the backend token never reaches a browser.
+#
+# Usage:
+#   docker compose up --build
+#   open http://localhost:20128
+
+services:
+  backend:
+    build: ./backend
+    container_name: nexus-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "8002"
+      DATA_DIR: /data
+    ports:
+      - "8002:8002"
+    volumes:
+      - nexus-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8002/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: nexus-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      PORT: "20128"
+      NEXUS_BACKEND_URL: http://backend:8002
+      NEXUS_API_TOKEN: ${NEXUS_API_TOKEN:-}
+    ports:
+      - "20128:20128"
+
+volumes:
+  nexus-data:
