@@ -8,10 +8,9 @@ services:
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     autoDeploy: true
-    disk:
-      name: nexus-data
-      mountPath: /data
-      sizeGB: 1
+    # Free tier: no disk volumes. Set DATABASE_URL to a free Postgres
+    # (Neon/Supabase) for persistent chats; otherwise JSON-file store at
+    # DATA_DIR (ephemeral, resets on redeploy).
     envVars:
       - key: NEXUS_API_TOKEN
         sync: false
@@ -32,7 +31,7 @@ services:
       - key: CORS_ORIGINS
         sync: false
       - key: DATA_DIR
-        value: /data
+        value: ./data
       - key: ENVIRONMENT
         value: production
       - key: PYTHON_VERSION

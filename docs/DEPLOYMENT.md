@@ -7,7 +7,7 @@ NeXusOmni is built to run as two independently deployable slices — **backend
 
 | Slice | Provider | Config file | Notes |
 |---|---|---|---|
-| Backend | Render (free) | `backend/render.yaml` | One-click; disk persistence |
+| Backend | Render (free) | `backend/render.yaml` | One-click; no disks on free tier — add free Postgres for persistence |
 | Backend | Railway / Fly.io / any Docker host | `backend/Dockerfile` | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
 | Frontend | Vercel | `vercel.json` + project env | `next` framework auto-detected |
 | Frontend | Cloudflare Pages | project settings | same two env vars |
@@ -21,17 +21,26 @@ Both slices share exactly **two** secrets: `NEXUS_API_TOKEN` and, for the fronte
 
 1. Push `NeXusOmni` to GitHub (or import the repo).
 2. On Render: **New → Blueprint**, select the repo — `backend/render.yaml` is
-   picked up automatically:
+   picked up automatically (set Blueprint Path to `backend/render.yaml` if
+   prompted):
    - `rootDir: backend`, `buildCommand: pip install -r requirements.txt`,
      `startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT`.
-   - A **1 GB persistent disk** is mounted at `/data` (`DATA_DIR=/data`), so
-     chats/memory/knowledge survive restarts.
    - Health check: `/health`.
-3. Set the secret env vars (bypass Render's default values):
+3. **Persistence on the free tier**: Render free services cannot mount disks,
+   so the Blueprint ships without one. Data handling:
+   - Without `DATABASE_URL` → JSON-file store at `DATA_DIR=./data`
+     (ephemeral; resets on every redeploy/restart).
+   - For free, persistent chats/memory: set `DATABASE_URL` to a free Postgres
+     (Neon or Supabase — 0.5 GB tiers are enough) and `KEY_ENCRYPTION_SECRET`
+     to a random Fernet key (`python -c "from cryptography.fernet import
+     Fernet;print(Fernet.generate_key().decode())"`). The backend then stores
+     `chat_messages` + encrypted `api_keys` in Postgres
+     (`backend/core/database.py`).
+4. Set the secret env vars (bypass Render's default values):
    - `NEXUS_API_TOKEN` — strong random token (also used by the frontend BFF).
    - At least one provider upstream (or `LLM_MOCK=1` for a zero-cost demo).
    - `CORS_ORIGINS` = your frontend origin(s), comma-separated.
-4. Note the service URL, e.g. `https://nexus-backend.onrender.com`.
+5. Note the service URL, e.g. `https://nexus-backend.onrender.com`.
 
 > Railway / Docker: `docker build -t nexus-backend ./backend`, then run with
 > `-e NEXUS_API_TOKEN=… -e DATA_DIR=/data -v nexus-data:/data -p 8002:8002`.
