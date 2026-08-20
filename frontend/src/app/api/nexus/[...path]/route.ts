@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export const maxDuration = 300;
+// Hobby-tier serverless cap is 60s (Pro allows 300). Streaming chat answers
+// from free-tier models complete well inside 60s; raise after upgrading.
+export const maxDuration = 60;
 
 /**
  * NeXus BFF proxy — the single bridge between the frontend and the NeXus AI
